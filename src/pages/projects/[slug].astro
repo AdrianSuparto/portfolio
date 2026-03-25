@@ -1,0 +1,250 @@
+---
+import { projects } from '../../data/projects';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { assetPath } from '../../utils/paths';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+
+// Build paths
+const imagePaths = project.images.map(
+  (img) => assetPath(`projects/${project.slug}/${img}`)
+);
+const attachmentPaths = (project.attachments ?? []).map((a) => ({
+  label: a.label,
+  url: assetPath(`projects/${project.slug}/${a.file}`),
+}));
+
+// Back link
+const backUrl = assetPath('#projects');
+---
+
+<BaseLayout
+  title={`${project.title} — Adrian Suparto`}
+  description={project.shortDescription}
+>
+  <Navbar />
+
+  <main class="min-h-screen pt-20 pb-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+
+      <!-- Back button -->
+      <a
+        href={backUrl}
+        class="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-8 mt-4"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to Portfolio
+      </a>
+
+      <!-- Header -->
+      <div class="mb-10">
+        <div class="flex flex-wrap gap-2 mb-4">
+          {project.tags.map((tag) => (
+            <span class="px-3 py-1 text-xs font-medium bg-primary-50 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 border border-primary-100 dark:border-primary-900 rounded-full">
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white leading-tight mb-4">
+          {project.title}
+        </h1>
+
+        <p class="text-lg text-gray-500 dark:text-gray-400 leading-relaxed">
+          {project.shortDescription}
+        </p>
+      </div>
+
+      <!-- Image gallery -->
+      {imagePaths.length > 0 && (
+        <div class="mb-12">
+          {imagePaths.length === 1 ? (
+            <img
+              src={imagePaths[0]}
+              alt={`${project.title} screenshot`}
+              class="w-full rounded-2xl border border-gray-100 dark:border-gray-800 shadow-md object-cover max-h-[500px]"
+            />
+          ) : (
+            <div class="relative" id="detail-gallery">
+              <!-- Main image -->
+              <div class="relative w-full overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 shadow-md bg-gray-50 dark:bg-gray-900" style="height: 400px;">
+                {imagePaths.map((src, i) => (
+                  <img
+                    src={src}
+                    alt={`${project.title} screenshot ${i + 1}`}
+                    class={`detail-slide absolute inset-0 w-full h-full object-contain transition-opacity duration-500 ${i === 0 ? 'opacity-100' : 'opacity-0'}`}
+                    loading="lazy"
+                  />
+                ))}
+                <!-- Arrow navigation -->
+                <button
+                  id="detail-prev"
+                  class="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full w-10 h-10 flex items-center justify-center transition-all"
+                  aria-label="Previous"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <button
+                  id="detail-next"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 text-white rounded-full w-10 h-10 flex items-center justify-center transition-all"
+                  aria-label="Next"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <!-- Counter -->
+                <div id="detail-counter" class="absolute bottom-3 right-4 bg-black/50 text-white text-xs font-medium px-2.5 py-1 rounded-full">
+                  1 / {imagePaths.length}
+                </div>
+              </div>
+
+              <!-- Thumbnail strip -->
+              <div class="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {imagePaths.map((src, i) => (
+                  <button
+                    class={`detail-thumb flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${i === 0 ? 'border-primary-500' : 'border-transparent opacity-60'}`}
+                    data-index={i}
+                    aria-label={`View image ${i + 1}`}
+                  >
+                    <img src={src} alt="" class="w-full h-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <!-- Two-column content -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Description + contributions -->
+        <div class="md:col-span-2 space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3">About the Project</h2>
+            <div class="space-y-4 text-gray-600 dark:text-gray-300 leading-relaxed">
+              {project.fullDescription.map((para) => (
+                <p>{para}</p>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Key Contributions</h2>
+            <ul class="space-y-2">
+              {project.keyContributions.map((item) => (
+                <li class="flex items-start gap-2.5 text-gray-600 dark:text-gray-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Sidebar: links + attachments -->
+        <div class="space-y-4">
+
+          <!-- Tech stack -->
+          <div class="bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-5">
+            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 uppercase tracking-wider">Tech Stack</h3>
+            <div class="flex flex-wrap gap-2">
+              {project.tags.map((tag) => (
+                <span class="px-2.5 py-1 text-xs font-medium bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <!-- External link -->
+          {project.link && (
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-3 p-5 bg-gradient-to-r from-primary-600 to-violet-600 hover:from-primary-500 hover:to-violet-500 text-white rounded-2xl font-semibold transition-all hover:-translate-y-0.5 shadow-md shadow-primary-500/20"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              {project.linkLabel ?? 'View Project'}
+            </a>
+          )}
+
+          <!-- Attachments -->
+          {attachmentPaths.length > 0 && (
+            <div class="bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-5 space-y-2">
+              <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 uppercase tracking-wider">Downloads</h3>
+              {attachmentPaths.map((att) => (
+                <a
+                  href={att.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:border-primary-300 dark:hover:border-primary-700 transition-all"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  {att.label}
+                </a>
+              ))}
+            </div>
+          )}
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  const slides = document.querySelectorAll('.detail-slide') as NodeListOf<HTMLElement>;
+  const thumbs = document.querySelectorAll('.detail-thumb') as NodeListOf<HTMLElement>;
+  const counter = document.getElementById('detail-counter');
+
+  if (slides.length > 1) {
+    let current = 0;
+
+    const show = (n: number) => {
+      slides[current].classList.add('opacity-0');
+      slides[current].classList.remove('opacity-100');
+      thumbs[current]?.classList.remove('border-primary-500');
+      thumbs[current]?.classList.add('border-transparent', 'opacity-60');
+
+      current = (n + slides.length) % slides.length;
+
+      slides[current].classList.remove('opacity-0');
+      slides[current].classList.add('opacity-100');
+      thumbs[current]?.classList.add('border-primary-500');
+      thumbs[current]?.classList.remove('border-transparent', 'opacity-60');
+
+      if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
+    };
+
+    document.getElementById('detail-prev')?.addEventListener('click', () => show(current - 1));
+    document.getElementById('detail-next')?.addEventListener('click', () => show(current + 1));
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener('click', () => show(Number(thumb.dataset.index)));
+    });
+  }
+</script>

@@ -1,0 +1,17 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-gray-100 dark:border-gray-800 py-8 px-4">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-400 dark:text-gray-500">
+    <p>
+      &copy; {year} <span class="font-semibold text-gray-700 dark:text-gray-300">Adrian Suparto</span>. All rights reserved.
+    </p>
+    <p class="flex items-center gap-1.5">
+      Built with
+      <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class="hover:text-primary-500 transition-colors font-medium">Astro</a>
+      &amp;
+      <a href="https://tailwindcss.com" target="_blank" rel="noopener noreferrer" class="hover:text-primary-500 transition-colors font-medium">Tailwind CSS</a>
+    </p>
+  </div>
+</footer>
