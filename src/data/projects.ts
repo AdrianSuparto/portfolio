@@ -236,4 +236,32 @@ export const projects: Project[] = [
       { label: 'Manual Book SIPACAK (PDF)', file: 'Manual Book SIPACAK.pdf' },
     ],
   },
+  {
+    slug: 'sawitscan',
+    title: 'SawitScan — Oil Palm Fruit Maturity Detection',
+    shortDescription:
+      'Flutter mobile application using YOLOv11 and TensorFlow Lite for on-device offline detection of oil palm fruit ripeness.',
+    fullDescription: [
+      'SawitScan is a modern, AI-powered Flutter mobile application designed to detect and classify the ripeness level of oil palm fruits (kelapa sawit). The application leverages a custom-trained YOLOv11-nano model converted to TensorFlow Lite, enabling fast and accurate on-device detection without requiring an internet connection.',
+      'Built with a focus on performance and usability, SawitScan adopts a capture-to-analyze approach. Users can capture new images or upload from the gallery to instantly detect and classify fruits into five categories: Unripe, Underripe, Ripe, Flower, and Abnormal, with all history saved locally via SQLite.',
+    ],
+    keyContributions: [
+      'Developed cross-platform mobile app using Flutter.',
+      'Integrated YOLOv11 custom-trained model via TensorFlow Lite for on-device inference.',
+      'Implemented capture-to-analyze and gallery image detection features.',
+      'Built local data persistence for scan history using SQLite.',
+      'Optimized the inference pipeline to ensure stable performance on mobile devices.',
+    ],
+    tags: ['Flutter', 'YOLOv11', 'TensorFlow Lite', 'SQLite', 'Mobile App', 'AI'],
+    images: [
+      '1Home.jpeg',
+      '2Camera.jpeg',
+      '3ChooseMedia.jpeg',
+      '4HistoryScan.jpeg',
+      '4Result.jpeg',
+      '5Result.jpeg',
+      '6Result.jpeg',
+      '7Delete.jpeg',
+    ],
+  },
 ];
